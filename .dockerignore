@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+ca.pem
 .git
 .github
 .idea
