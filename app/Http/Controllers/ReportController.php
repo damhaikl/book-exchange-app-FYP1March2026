@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use App\Mail\ReportStatusMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
 
 class ReportController extends Controller
@@ -35,13 +36,27 @@ class ReportController extends Controller
         $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
 
         foreach ($admins as $admin) {
-            Mail::to($admin->email)
-                ->queue(new ReportStatusMail($report, 'pending'));
+            try {
+                Mail::to($admin->email)
+                    ->queue(new ReportStatusMail($report, 'pending'));
+            } catch (\Throwable $exception) {
+                Log::error('Could not email an administrator about a new report.', [
+                    'report_id' => $report->id,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
         }
 
         // Confirm receipt to the student who submitted the report.
-        Mail::to($report->user->email)
-            ->queue(new ReportStatusMail($report, 'pending', 'student'));
+        try {
+            Mail::to($report->user->email)
+                ->queue(new ReportStatusMail($report, 'pending', 'student'));
+        } catch (\Throwable $exception) {
+            Log::error('Could not email a student about their submitted report.', [
+                'report_id' => $report->id,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
 
         return back()->with('success', 'Report submitted!');
     }
