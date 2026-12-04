@@ -39,6 +39,10 @@ class ReportController extends Controller
                 ->queue(new ReportStatusMail($report, 'pending'));
         }
 
+        // Confirm receipt to the student who submitted the report.
+        Mail::to($report->user->email)
+            ->queue(new ReportStatusMail($report, 'pending', 'student'));
+
         return back()->with('success', 'Report submitted!');
     }
 

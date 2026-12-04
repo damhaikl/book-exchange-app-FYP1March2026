@@ -25,7 +25,13 @@ class ReportStatusMail extends Mailable
 
     public function build()
     {
-        return $this->subject('UniKL MIIT BookHub - Report ' . ucfirst($this->status))
+        $subject = $this->status === 'pending' && $this->audience === 'student'
+            ? 'UniKL MIIT BookHub - We received your report'
+            : ($this->status === 'pending'
+                ? 'UniKL MIIT BookHub - New Report Submitted'
+                : 'UniKL MIIT BookHub - Report ' . ucfirst($this->status));
+
+        return $this->subject($subject)
                     ->view('emails.report_status');
     }
 }
