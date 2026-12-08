@@ -657,7 +657,7 @@
                                     {{-- BOOK COVER --}}
                                     @if($req->book->image)
                                         <img
-                                            src="{{ asset('storage/' . $req->book->image) }}"
+                                            src="{{ $req->book->image_url }}"
                                             alt="{{ $req->book->title }}"
                                             style="width:100px;height:135px;object-fit:cover;border-radius:9px;"
                                         >
@@ -715,7 +715,7 @@
                                 <div class="d-flex align-items-center gap-3">
                                     @if($req->exchangeOffer->image)
                                         <img
-                                            src="{{ asset('storage/' . $req->exchangeOffer->image) }}"
+                                            src="{{ $req->exchangeOffer->image_url }}"
                                             alt="{{ $req->exchangeOffer->title }}"
                                             style="width:75px;height:100px;object-fit:cover;border-radius:9px;"
                                         >

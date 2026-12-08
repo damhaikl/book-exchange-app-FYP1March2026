@@ -274,7 +274,7 @@
                                     <article class="book-card">
 
                                         <img
-                                            src="{{ asset('storage/' . $matchedBook->image) }}"
+                                            src="{{ $matchedBook->image_url }}"
                                             class="book-cover"
                                             alt="Cover of {{ $matchedBook->title }}"
                                         >
@@ -432,7 +432,7 @@
                         <article class="book-card">
 
                             <img
-                                src="{{ asset('storage/' . $book->image) }}"
+                                src="{{ $book->image_url }}"
                                 class="book-cover"
                                 alt="Cover of {{ $book->title }}"
                             >

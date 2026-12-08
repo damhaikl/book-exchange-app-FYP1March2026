@@ -1,26 +1,38 @@
-# Email notifications on Render
+# BookHub email notifications with Brevo
 
-The application uses Laravel's existing email notifications and mailables. On Render's Free web service, configure Laravel to use Resend's HTTPS API instead of SMTP.
+BookHub uses Laravel's existing mailables and notification logic. Configure Laravel to use Brevo's HTTPS API transport so email delivery does not depend on outbound SMTP ports.
 
-## Configure Resend
+## Brevo account setup
 
-1. Create a Resend account and create an API key.
-2. For sending to arbitrary student email addresses, add a domain you own in Resend and complete its DNS verification. The sender address must use that verified domain. Resend's onboarding sender is for limited testing and is not a general sender for all recipients.
-3. In Render, open the BookHub web service and go to **Environment**. Add or update these variables:
+1. Enable transactional email in Brevo.
+2. Add a sender under **Settings → Senders, Domains & Dedicated IPs → Senders** and verify the sender email address.
+3. Generate a Brevo API key with **Transactional email: All** permission. Leave unrelated permissions disabled.
 
-   | Key | Value |
-   | --- | --- |
-   | `MAIL_MAILER` | `resend` |
-   | `RESEND_API_KEY` | Your Resend API key |
-   | `MAIL_FROM_ADDRESS` | A sender address on your verified domain |
-   | `MAIL_FROM_NAME` | `UniKL BookHub` |
-   | `QUEUE_CONNECTION` | `sync` |
+Without a domain you own, Brevo may replace a free-provider sender address (such as Gmail) with a Brevo compliance sender. Use this for testing, and expect the visible From address to differ from the address you entered.
 
-4. Save the changes and let Render redeploy the service.
-5. Trigger an existing app email (for example, a report notification) and check the recipient inbox and Resend email logs.
+## Application setup
 
-`QUEUE_CONNECTION=sync` is needed for this deployment if you do not have a separate queue worker running. It makes Laravel's queued notifications and emails send during the web request.
+Install the Brevo transport dependencies:
 
-Do not commit the API key or put it in `.env.example`; keep it only in Render's environment variables and your private local `.env` file.
+```sh
+composer install
+```
 
-For local development, `MAIL_MAILER=log` can remain enabled; Laravel writes outgoing email content to the application log instead of sending it.
+In the private `.env` file, set:
+
+```dotenv
+MAIL_MAILER=brevo
+BREVO_API_KEY=your_private_brevo_api_key
+MAIL_FROM_ADDRESS=your_verified_sender_address
+MAIL_FROM_NAME="UniKL MIIT BookHub"
+```
+
+Never commit a real API key to GitHub or put it in `.env.example`.
+
+## Render setup
+
+Add the same environment variables to the Render web service's **Environment** page, using the verified Brevo sender and the private API key. Keep `QUEUE_CONNECTION=sync` if no separate queue worker is running. Save changes and let Render redeploy.
+
+Trigger an existing app email (for example, a book report notification), then check Brevo's transactional email logs and the recipient's inbox or spam folder. These are action-based notifications: each email goes to the recipient selected by BookHub's existing notification logic, not to every account indiscriminately.
+
+For local development, `MAIL_MAILER=log` writes generated email content to Laravel's log instead of sending it.

@@ -8,6 +8,7 @@ use App\Models\BookRequest;
 use App\Models\SavedBook;
 use App\Models\Review;
 use App\Models\ExchangeOffer;
+use App\Services\CloudinaryImageStorage;
 use App\Mail\BookStatusMail;
 use App\Mail\ExchangeMatchMail;
 use Illuminate\Support\Facades\Mail;
@@ -471,22 +472,24 @@ class BookController extends Controller
             $offeredSubject = $ownedBook->subject_id;
             $offeredCondition = $ownedBook->condition;
 
-            // Copy the image into a separate folder for the Exchange offer
-            if (
-                $ownedBook->image &&
-                Storage::disk('public')->exists($ownedBook->image)
-            ) {
-                $extension = pathinfo($ownedBook->image, PATHINFO_EXTENSION);
+            // Preserve the offer's image independently when the source is a local
+            // legacy upload; Cloudinary URLs can be reused directly.
+            if ($ownedBook->image && filter_var($ownedBook->image, FILTER_VALIDATE_URL)) {
+                $offeredImage = $ownedBook->image;
+            } elseif ($ownedBook->image && Storage::disk('public')->exists($ownedBook->image)) {
+                $imageStorage = app(CloudinaryImageStorage::class);
 
-                $newImagePath = 'exchange-offers/' .
-                    uniqid('exchange_', true) . '.' . $extension;
-
-                Storage::disk('public')->copy(
-                    $ownedBook->image,
-                    $newImagePath
-                );
-
-                $offeredImage = $newImagePath;
+                if ($imageStorage->isConfigured()) {
+                    $offeredImage = $imageStorage->upload(
+                        Storage::disk('public')->path($ownedBook->image),
+                        'exchange-offers'
+                    );
+                } else {
+                    $extension = pathinfo($ownedBook->image, PATHINFO_EXTENSION);
+                    $newImagePath = 'exchange-offers/' . uniqid('exchange_', true) . '.' . $extension;
+                    Storage::disk('public')->copy($ownedBook->image, $newImagePath);
+                    $offeredImage = $newImagePath;
+                }
             }
 
         } else {
@@ -494,8 +497,10 @@ class BookController extends Controller
             // Manual offer: book name and subject code come from the preference
             $offeredCondition = $validated['manual_condition'];
 
-            $offeredImage = $request->file('manual_image')
-                ->store('exchange-offers', 'public');
+            $offeredImage = app(CloudinaryImageStorage::class)->upload(
+                $request->file('manual_image'),
+                'exchange-offers'
+            );
         }
 
         // Save the Exchange request and offer together
@@ -629,7 +634,10 @@ class BookController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('books', 'public');
+            $data['image'] = app(CloudinaryImageStorage::class)->upload(
+                $request->file('image'),
+                'books'
+            );
         }
 
         $book->update($data);
@@ -700,7 +708,10 @@ class BookController extends Controller
             'condition' => $validated['condition'],
             'subject_id' => $validated['subject_id'],
             'subject_category' => $validated['subject_category'],
-            'image' => $request->file('image')->store('books', 'public'),
+            'image' => app(CloudinaryImageStorage::class)->upload(
+                $request->file('image'),
+                'books'
+            ),
             'user_id' => auth()->id(),
             'status' => 'available',
             'listing_type' => $validated['listing_type'],

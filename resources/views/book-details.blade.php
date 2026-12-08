@@ -116,7 +116,7 @@
     <section class="details-panel mb-3">
         <div class="row g-4 align-items-start">
             <div class="col-12 col-md-5">
-                <img src="{{ asset('storage/' . $book->image) }}" class="book-cover" alt="Cover of {{ $book->title }}">
+                <img src="{{ $book->image_url }}" class="book-cover" alt="Cover of {{ $book->title }}">
             </div>
             <div class="col-12 col-md-7">
                 

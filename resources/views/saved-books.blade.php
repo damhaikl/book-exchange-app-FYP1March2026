@@ -92,7 +92,7 @@
             @forelse($saved as $item)
                 @if($item->book)
                     <article class="saved-card">
-                        <img src="{{ asset('storage/' . $item->book->image) }}" class="saved-cover" alt="Cover of {{ $item->book->title }}">
+                        <img src="{{ $item->book->image_url }}" class="saved-cover" alt="Cover of {{ $item->book->title }}">
                         <div class="saved-card-body">
                             <div class="card-topline"><span>Saved for later</span><i class="bi bi-bookmark-heart" aria-hidden="true"></i></div>
                             <h2 class="saved-title">{{ $item->book->title }}</h2>
