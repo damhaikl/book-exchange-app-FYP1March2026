@@ -65,6 +65,13 @@
             padding:18px 28px;
         }
 
+        .header-actions {
+            display:flex;
+            flex-direction:column;
+            align-items:flex-end;
+            gap:8px;
+        }
+
         .brand {
             display:flex;
             align-items:center;
@@ -337,7 +344,7 @@
         @media(max-width:575px) {
             .header-inner { padding:14px 18px; }
             .page-intro { padding:27px 20px 42px; }
-            .back-link span { display:none; }
+            .back-link:not(.dashboard-link) span { display:none; }
             .page-main { padding:0 14px 36px; }
             .form-card { padding:22px 18px; }
         }
@@ -354,10 +361,16 @@
                 <span>UniKL MIIT BookHub</span>
             </a>
 
-            <a href="{{ route('book.myListings') }}" class="back-link">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                <span>Back to my listings</span>
-            </a>
+            <div class="header-actions">
+                <a href="{{ route('book.myListings') }}" class="back-link">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Back to my listings</span>
+                </a>
+                <a href="{{ route('dashboard') }}" class="back-link dashboard-link">
+                    <i class="bi bi-house-door" aria-hidden="true"></i>
+                    <span>Back to dashboard</span>
+                </a>
+            </div>
         </div>
 
         <div class="page-intro">

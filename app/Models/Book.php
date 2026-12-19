@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Book extends Model
 {
@@ -30,6 +32,17 @@ class Book extends Model
         'meeting_time',
         'meeting_end_time'
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        return Str::startsWith($this->image, ['https://', 'http://'])
+            ? $this->image
+            : Storage::disk('public')->url($this->image);
+    }
 
     public function user()
     {

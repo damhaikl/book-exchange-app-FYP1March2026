@@ -8,9 +8,13 @@
 
     @if($status == 'pending')
 
-        <h2>New Report Submitted</h2>
-
-        <p>A new report has been submitted and requires your review.</p>
+        @if($audience == 'student')
+            <h2>We received your report</h2>
+            <p>Thank you for letting us know. Your report has been received and is pending review by the UniKL MIIT BookHub team.</p>
+        @else
+            <h2>New Report Submitted</h2>
+            <p>A new report has been submitted and requires your review.</p>
+        @endif
 
     @elseif($status == 'resolved')
 
@@ -54,7 +58,11 @@
     @endif
 
     @if($status == 'pending')
-        <p>Please review the report in the admin panel.</p>
+        @if($audience == 'student')
+            <p>You can check for updates to your report in the My Reports section.</p>
+        @else
+            <p>Please review the report in the admin panel.</p>
+        @endif
     @elseif($audience == 'student')
         <p>You can view your report status in the student panel.</p>
     @else

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ExchangeOffer extends Model
 {
@@ -14,6 +16,17 @@ class ExchangeOffer extends Model
         'condition',
         'image',
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        return Str::startsWith($this->image, ['https://', 'http://'])
+            ? $this->image
+            : Storage::disk('public')->url($this->image);
+    }
 
     public function bookRequest()
     {

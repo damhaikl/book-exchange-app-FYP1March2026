@@ -290,15 +290,27 @@ function formatInlineMarkdown(text) {
 }
 
 function safeBookLink(rawUrl, label = 'View book') {
-    const bookId = extractBookId(rawUrl);
-    if (!bookId) return escapeHtml(label);
-    return `<a class="recommendation-link" href="/book/${bookId}">${escapeHtml(label)}</a>`;
+    const path = safeAppPath(rawUrl);
+    if (!path) return escapeHtml(label);
+    return `<a class="recommendation-link" href="${path}">${escapeHtml(label)}</a>`;
+}
+
+function safeAppPath(rawUrl) {
+    try {
+        const url = new URL(rawUrl, window.location.origin);
+        if (url.origin !== window.location.origin) return null;
+        return /^\/(?:book\/\d+(?:\/exchange-request)?|inbox|sent-requests)$/.test(url.pathname)
+            ? url.pathname
+            : null;
+    } catch (error) {
+        return null;
+    }
 }
 
 function extractBookId(rawUrl) {
     try {
         const url = new URL(rawUrl, window.location.origin);
-        return url.pathname.match(/^\/book\/(\d+)$/)?.[1] || null;
+        return url.pathname.match(/^\/book\/(\d+)(?:\/exchange-request)?$/)?.[1] || null;
     } catch (error) {
         return null;
     }

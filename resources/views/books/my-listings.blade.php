@@ -108,7 +108,7 @@ use Illuminate\Support\Str;
                         $statusClass = in_array($status, ['available', 'reserved', 'sold'], true) ? $status : 'other';
                     @endphp
                     <article class="listing-card">
-                        <img src="{{ asset('storage/' . $book->image) }}" class="book-image" alt="Cover of {{ $book->title }}">
+                        <img src="{{ $book->image_url }}" class="book-image" alt="Cover of {{ $book->title }}">
                         <div class="listing-body">
                             <div class="listing-topline">
                                 <span class="listing-kicker">Your listing</span>

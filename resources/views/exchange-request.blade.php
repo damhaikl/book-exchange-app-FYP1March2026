@@ -800,14 +800,14 @@
                                     data-title="{{ $ownedBook->title }}"
                                     data-subject="{{ $ownedBook->subject_id }}"
                                     data-condition="{{ $ownedBook->condition }}"
-                                    data-image="{{ $ownedBook->image ? asset('storage/' . $ownedBook->image) : '' }}"
+                                    data-image="{{ $ownedBook->image_url }}"
                                     disabled
                                 >
 
                                 @if($ownedBook->image)
 
                                     <img
-                                        src="{{ asset('storage/' . $ownedBook->image) }}"
+                                        src="{{ $ownedBook->image_url }}"
                                         alt="{{ $ownedBook->title }}"
                                     >
 
