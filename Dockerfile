@@ -9,6 +9,8 @@ RUN npm run build
 
 FROM php:8.4-apache
 
+COPY docker/php-uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
+
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 ENV PORT=10000
 
