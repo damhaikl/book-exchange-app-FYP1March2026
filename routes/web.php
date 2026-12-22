@@ -325,3 +325,13 @@
 
     Route::delete('/admin/reviews/{id}', [ReviewController::class, 'adminDestroy'])
     ->name('admin.reviews.delete');
+
+    Route::post('/reviews/{reviewId}/report', [ReportController::class, 'storeReviewReport'])
+    ->middleware('auth')
+    ->name('reviews.report');
+
+    Route::post('/admin/reviews/{id}/remove', [ReviewController::class, 'removeReview'])
+    ->name('admin.reviews.remove');
+
+    Route::post('/admin/reviews/{id}/restore', [ReviewController::class, 'restoreReview'])
+        ->name('admin.reviews.restore');

@@ -37,15 +37,221 @@
         .review-student i { color:var(--navy-mid); }
         .rating { display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#d18a18;font-size:1rem;letter-spacing:.08em; }
         .rating-value { color:#536a82;font-size:.78rem;font-weight:800;letter-spacing:0; }
-        .review-comment { margin:0;color:#425a73;font-size:.9rem;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere; }
+        .review-comment { margin:0;color:#425a73;font-size:.9rem;line-height:1.65;overflow-wrap:anywhere; }
         .review-comment.is-empty { color:#8292a4;font-style:italic; }
         .delete-button { display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e8c3c7;border-radius:9px;color:#8b3038;background:#fff;font-size:.8rem;font-weight:700;transition:background .15s,border-color .15s; }
         .delete-button:hover { border-color:#ddaeb4;background:#fff0f1; }
+        .review-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .review-status.published {
+            color: #176b43;
+            background: #e5f5ec;
+        }
+
+        .review-status.removed {
+            color: #9b3038;
+            background: #fdebed;
+        }
+
+        .remove-button,
+        .restore-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            border: 1px solid;
+            border-radius: 9px;
+            background: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .remove-button {
+            color: #8b3038;
+            border-color: #e8c3c7;
+        }
+
+        .remove-button:hover {
+            background: #fff0f1;
+        }
+
+        .restore-button {
+            color: #176b43;
+            border-color: #b9dfc9;
+        }
+
+        .restore-button:hover {
+            background: #eaf8f0;
+        }
         .empty-state { padding:58px 24px;border:1px dashed #b9cadd;border-radius:18px;background:#fff;text-align:center; }
         .empty-icon { display:grid;place-items:center;width:60px;height:60px;margin:0 auto 17px;border-radius:18px;color:var(--navy-mid);background:var(--sky);font-size:1.55rem; }
         .empty-state h2 { margin:0 0 8px;color:var(--navy);font-size:1.2rem;font-weight:800; }
         .empty-state p { max-width:440px;margin:0 auto;color:var(--muted);line-height:1.6; }
         @media(max-width:600px) { .header-inner { padding:14px 18px; } .page-intro { padding:25px 20px 42px; } .page-main { padding:0 14px 36px; } .review-card { grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px; } .review-icon { width:44px;height:44px;border-radius:13px;font-size:1.1rem; } .review-book { font-size:.98rem; } .delete-button { grid-column:2;justify-self:start; } .back-link span { display:none; } }
+        .search-panel {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 10px 30px #173f6b08;
+        }
+
+        .search-field {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-field {
+            flex: 0 0 155px;
+            min-width: 0;
+        }
+
+        .form-label {
+            margin-bottom: 6px;
+            color: #29435f;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border: 1px solid #d5dfeb;
+            border-radius: 9px;
+            color: var(--ink);
+            font-size: .88rem;
+            box-shadow: none;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #6e9bc9;
+            box-shadow: 0 0 0 3px #dceafb;
+        }
+
+        .btn {
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            color: #fff;
+            background: var(--navy-dark);
+            border-color: var(--navy-dark);
+        }
+
+        .btn-outline-secondary {
+            color: #526b86;
+            border-color: #c9d5e2;
+        }
+
+        .btn-outline-secondary:hover {
+            color: var(--navy);
+            border-color: #a9bed4;
+            background: #eaf1f9;
+        }
+
+        @media(max-width: 760px) {
+            .search-panel {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .filter-field {
+                flex: initial;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .search-panel {
+                padding: 14px;
+            }
+
+            .search-panel .btn {
+                width: 100%;
+            }
+        }
+
+        .search-actions {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            flex: 0 0 auto;
+            padding-bottom: 0;
+        }
+
+        .search-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 42px;
+            padding: 7px 14px;
+            font-size: .82rem;
+            font-weight: 700;
+            border-radius: 9px;
+            white-space: nowrap;
+        }
+
+        .search-actions .btn i {
+            font-size: .8rem;
+        }
+
+        @media(max-width: 760px) {
+            .search-actions {
+                width: 100%;
+            }
+
+            .search-actions .btn {
+                flex: 1;
+            }
+        }
+
+        .review-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .review-detail-group {
+            min-width: 0;
+        }
+
+        .review-detail-label {
+            margin: 0 0 5px;
+            color: #29435f;
+            font-size: .8rem;
+            font-weight: 800;
+        }
+
+        .review-details .rating {
+            margin-bottom: 0;
+        }
+
+        .review-details .review-comment {
+            margin: 0;
+        }
     </style>
 </head>
 <body>
@@ -65,28 +271,129 @@
     </header>
 
     <main class="page-main">
+        <form action="{{ route('admin.reviews.adminreview') }}" method="GET" class="search-panel">
+
+            <div class="search-field">
+                <label for="search" class="form-label">Search Reviews</label>
+                <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    class="form-control"
+                    placeholder="Search book, student or comment..."
+                    value="{{ request('search') }}">
+            </div>
+
+            <div class="filter-field">
+                <label for="rating" class="form-label">Rating</label>
+                <select name="rating" id="rating" class="form-select">
+                    <option value="">All Ratings</option>
+                    @for($i = 5; $i >= 1; $i--)
+                        <option value="{{ $i }}" {{ request('rating') == $i ? 'selected' : '' }}>
+                            {{ $i }} Stars
+                        </option>
+                    @endfor
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="status" class="form-label">Review Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>
+                        Published
+                    </option>
+                    <option value="removed" {{ request('status') === 'removed' ? 'selected' : '' }}>
+                        Removed
+                    </option>
+                </select>
+            </div>
+
+            <div class="search-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>
+                    Search
+                </button>
+
+                <a href="{{ route('admin.reviews.adminreview') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+                    Reset
+                </a>
+            </div>
+
+        </form>
         @forelse($reviews as $review)
             <div class="review-list mb-3">
                 <article class="review-card">
                     <div class="review-icon" aria-hidden="true"><i class="bi bi-chat-square-quote"></i></div>
                     <div class="review-content">
-                        <p class="review-kicker">Student review</p>
-                        <h2 class="review-book">{{ $review->book->title ?? 'Book unavailable' }}</h2>
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                            <p class="review-kicker mb-0">Student review</p>
+
+                            <span class="review-status {{ $review->review_status ?? 'published' }}">
+                                {{ str_replace('_', ' ', $review->review_status ?? 'published') }}
+                            </span>
+                        </div>
+                        <h2 class="review-book">
+                            {{ $review->book?->title ?? 'Book unavailable' }}
+                        </h2>
+
                         <div class="review-student">
-                            <span><i class="bi bi-person-circle" aria-hidden="true"></i>{{ $review->user->name ?? 'N/A' }}</span>
-                            @if($review->created_at)<span><i class="bi bi-clock" aria-hidden="true"></i>{{ $review->created_at->format('d M Y, h:i A') }}</span>@endif
+                            <span>
+                                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                Review written by: {{ $review->user?->name ?? 'N/A' }}
+                            </span>
+
+                            @if($review->created_at)
+                                <span>
+                                    <i class="bi bi-clock" aria-hidden="true"></i>
+                                    Review posted: {{ $review->created_at->format('d M Y, h:i A') }}
+                                </span>
+                            @endif
                         </div>
-                        <div class="rating" aria-label="{{ $review->rating }} out of 5 stars">
-                            <span aria-hidden="true">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', max(0, 5 - $review->rating)) }}</span>
-                            <span class="rating-value">{{ $review->rating }}/5</span>
+
+                        <div class="review-details">
+                            <div class="review-detail-group">
+                                <p class="review-detail-label">Rating</p>
+                                <div class="rating" aria-label="{{ $review->rating }} out of 5 stars">
+                                    <span aria-hidden="true">
+                                        {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', max(0, 5 - $review->rating)) }}
+                                    </span>
+                                    <span class="rating-value">{{ $review->rating }}/5</span>
+                                </div>
+                            </div>
+
+                            <div class="review-detail-group">
+                                <p class="review-detail-label">Review Comment</p>
+                                <p class="review-comment {{ $review->comment ? '' : 'is-empty' }}">
+                                    {{ $review->comment ?? 'No comment was added.' }}
+                                </p>
+                            </div>
                         </div>
-                        <p class="review-comment {{ $review->comment ? '' : 'is-empty' }}">{{ $review->comment ?? 'No comment was added.' }}</p>
                     </div>
-                    <form action="{{ route('admin.reviews.delete', $review->id) }}" method="POST" onsubmit="return confirm('Delete this review?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="delete-button"><i class="bi bi-trash3" aria-hidden="true"></i><span>Delete</span></button>
-                    </form>
+                    @if(($review->review_status ?? 'published') === 'published')
+                        <form action="{{ route('admin.reviews.remove', $review->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Remove this review? It will no longer be visible to students.')">
+                            @csrf
+
+                            <button type="submit" class="remove-button">
+                                <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                <span>Remove Review</span>
+                            </button>
+                        </form>
+                    @else
+                        <form action="{{ route('admin.reviews.restore', $review->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Restore this review and make it visible to students again?')">
+                            @csrf
+
+                            <button type="submit" class="restore-button">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                <span>Restore Review</span>
+                            </button>
+                        </form>
+                    @endif
                 </article>
             </div>
         @empty

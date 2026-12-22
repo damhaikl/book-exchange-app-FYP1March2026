@@ -221,13 +221,19 @@ class BookController extends Controller
 
         $sellerRating = Review::whereHas('book', function ($q) use ($book) {
             $q->where('user_id', $book->user_id);
-        })->avg('rating');
+        })
+            ->where('review_status', 'published')
+            ->avg('rating');
 
         $sellerRating = number_format($sellerRating ?? 0, 1);
 
         $sellerReviews = Review::whereHas('book', function ($q) use ($book) {
             $q->where('user_id', $book->user_id);
-        })->latest()->take(3)->get();
+        })
+            ->where('review_status', 'published')
+            ->latest()
+            ->take(3)
+            ->get();
 
         return view('book-details', compact(
             'book',

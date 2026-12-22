@@ -51,10 +51,38 @@
         .report-subtitle i { color:var(--navy-mid); }
         .status-pending { display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;color:#825711;background:#fff2d7;font-size:.74rem;font-weight:800;white-space:nowrap; }
         .report-body { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:20px;padding:19px 21px 21px; }
-        .detail-label { margin:0 0 5px;color:#71849a;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase; }
-        .detail-value { margin:0;color:#425a73;font-size:.9rem;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere; }
-        .report-description { margin-top:15px; }
-        .report-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:16px; }
+        .detail-label {
+            margin: 0 !important;
+            padding: 0;
+            color: #29435f;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .detail-value {
+            margin: 0 !important;
+            padding: 0;
+            color: #425a73;
+            font-size: .9rem;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .report-details {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .report-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px; }
         .report-actions .btn { min-height:37px;font-size:.8rem; }
         .delete-button { color:#8b3038;border-color:#e8c3c7;background:#fff; }
         .delete-button:hover { color:#81252d;border-color:#ddaeb4;background:#fff0f1; }
@@ -67,6 +95,12 @@
         .empty-state h2 { margin:0 0 8px;color:var(--navy);font-size:1.2rem;font-weight:800; }
         .empty-state p { max-width:440px;margin:0 auto;color:var(--muted);line-height:1.6; }
         .alert { border:0;border-radius:12px; }
+        .rating-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
         @media(max-width:760px) { .report-body { grid-template-columns:1fr; } }
         @media(max-width:600px) { .header-inner { padding:14px 18px; } .page-intro { padding:25px 20px 42px; } .page-main { padding:0 14px 36px; } .search-panel { align-items:stretch;flex-direction:column;padding:14px; } .search-panel .filter-type-field,.search-panel .filter-conditional-field { flex:initial;min-width:0; } .filter-date-range { grid-template-columns:1fr; } .search-panel .btn { width:100%; } .report-header { padding:16px; } .report-body { gap:15px;padding:16px; } .back-link span { display:none; } }
     </style>
@@ -83,9 +117,9 @@
         <div class="page-intro">
             <p class="eyebrow">Admin review queue</p>
             <h1>Pending reports</h1>
-            <p>Review reported listings, read the submitted details, and record an outcome.</p>
+            <p>Review reported listings and reviews, read the submitted details, and record an outcome.</p>
         </div>
-    </header>
+        </header>
 
     <main class="page-main">
         @include('admin.partials.report-filters', ['showReviewerFilter' => false])
@@ -95,44 +129,204 @@
                 <article class="report-card">
                     <header class="report-header">
                         <div>
-                            <p class="report-kicker">Submitted by {{ $report->user->name ?? 'N/A' }}</p>
-                            <h2>{{ $report->book->title ?? 'Book unavailable' }}</h2>
+                            <p class="report-kicker">
+                                Submitted by {{ $report->user->name ?? 'N/A' }}
+                            </p>
+
+                            @if($report->type === 'review')
+                                <h2>Reported Review</h2>
+                            @else
+                                <h2>{{ $report->book->title ?? 'Book unavailable' }}</h2>
+                            @endif
+
                             <div class="report-subtitle">
-                                <span><i class="bi bi-calendar3" aria-hidden="true"></i>Submitted {{ $report->created_at->format('d M Y, h:i A') }}</span>
-                                <span><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Updated {{ $report->updated_at->format('d M Y, h:i A') }}</span>
+                                <span>
+                                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                    Report submitted:
+                                    {{ $report->created_at->format('d M Y, h:i A') }}
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                                    Updated:
+                                    {{ $report->updated_at->format('d M Y, h:i A') }}
+                                </span>
+
+                                @if($report->type === 'review')
+                                    <span>
+                                        <i class="bi bi-person" aria-hidden="true"></i>
+                                        Review written by:
+                                        {{ $report->review?->user?->name ?? 'Unknown User' }}
+                                    </span>
+
+                                    @if($report->review)
+                                        <span>
+                                            <i class="bi bi-clock" aria-hidden="true"></i>
+                                            Review posted:
+                                            {{ $report->review->created_at->format('d M Y, h:i A') }}
+                                        </span>
+                                    @endif
+                                @else
+                                    <span>
+                                        <i class="bi bi-person" aria-hidden="true"></i>
+                                        Book owner:
+                                        {{ $report->book?->user?->name ?? 'Unknown User' }}
+                                    </span>
+
+                                    @if($report->book)
+                                        <span>
+                                            <i class="bi bi-clock" aria-hidden="true"></i>
+                                            Listing posted:
+                                            {{ $report->book->created_at->format('d M Y, h:i A') }}
+                                        </span>
+                                    @endif
+                                @endif
                             </div>
                         </div>
-                        <span class="status-pending"><i class="bi bi-circle-fill" style="font-size:.42rem" aria-hidden="true"></i>Pending</span>
+
+                        <span class="status-pending">
+                            <i class="bi bi-circle-fill" style="font-size:.42rem" aria-hidden="true"></i>
+                            Pending
+                        </span>
                     </header>
                     <div class="report-body">
-                        <div>
-                            <p class="detail-label">Reason</p>
-                            <p class="detail-value"><strong>{{ $report->reason }}</strong></p>
-                            <div class="report-description">
-                                <p class="detail-label">Description</p>
-                                <p class="detail-value">{{ $report->description }}</p>
+                        <div class="report-details">
+
+                            @if($report->type === 'review')
+
+                                {{-- REVIEW RATING --}}
+                                <div class="detail-group">
+                                    <p class="detail-label">Rating</p>
+
+                                    @if($report->review)
+                                        <p class="detail-value">
+                                            <span class="rating-line">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    @if($i <= $report->review->rating)
+                                                        <i class="bi bi-star-fill text-warning"></i>
+                                                    @else
+                                                        <i class="bi bi-star text-warning"></i>
+                                                    @endif
+                                                @endfor
+
+                                                {{ $report->review->rating }}/5
+                                            </span>
+                                        </p>
+                                    @else
+                                        <p class="detail-value">Review unavailable</p>
+                                    @endif
+                                </div>
+
+                                {{-- REVIEW COMMENT --}}
+                                <div class="detail-group">
+                                    <p class="detail-label">Review Comment</p>
+                                    <p class="detail-value">
+                                        {{ $report->review?->comment ?: 'No comment provided.' }}
+                                    </p>
+                                </div>
+
+                            @else
+
+                                {{-- BOOK DESCRIPTION --}}
+                                <div class="detail-group">
+                                    <p class="detail-label">Book Description</p>
+                                    <p class="detail-value">
+                                        {{ $report->book?->description ?: 'No description provided.' }}
+                                    </p>
+                                </div>
+
+                            @endif
+
+                            {{-- REPORT REASON --}}
+                            <div class="detail-group">
+                                <p class="detail-label">Report Reason</p>
+                                <p class="detail-value">
+                                    {{ $report->reason }}
+                                </p>
                             </div>
+
+                            {{-- REPORT DESCRIPTION --}}
+                            <div class="detail-group">
+                                <p class="detail-label">Report Description</p>
+                                <p class="detail-value">
+                                    {{ $report->description ?: 'No description provided.' }}
+                                </p>
+                            </div>
+
+                            {{-- ACTION BUTTONS --}}
                             <div class="report-actions">
-                                <a href="{{ url('/book/' . $report->book_id) }}" class="btn btn-outline-secondary" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>View listing</a>
-                                <form method="POST" action="{{ route('admin.reports.delete', $report->id) }}" onsubmit="return confirm('Move this report to Deleted reports? You can recover it later.')">
+
+                                @if($report->type === 'review')
+                                    <a href="{{ route('admin.reviews.adminreview') }}"
+                                    class="btn btn-outline-secondary"
+                                    target="_blank"
+                                    rel="noopener">
+                                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
+                                        View Review
+                                    </a>
+                                @elseif($report->book_id)
+                                    <a href="{{ url('/book/' . $report->book_id) }}"
+                                    class="btn btn-outline-secondary"
+                                    target="_blank"
+                                    rel="noopener">
+                                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
+                                        View Listing
+                                    </a>
+                                @endif
+
+                                <form method="POST"
+                                    action="{{ route('admin.reports.delete', $report->id) }}"
+                                    onsubmit="return confirm('Move this report to Deleted reports? You can recover it later.')">
+
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn delete-button"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Move to deleted</button>
+
+                                    <button type="submit" class="btn delete-button">
+                                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                                        Move to deleted
+                                    </button>
                                 </form>
+
                             </div>
+
                         </div>
-                        <form method="POST" action="{{ route('admin.reports.update', $report->id) }}" class="review-form">
+
+                        {{-- EXISTING ADMIN REVIEW FORM --}}
+                        <form method="POST"
+                            action="{{ route('admin.reports.update', $report->id) }}"
+                            class="review-form">
+
                             @csrf
-                            <h3 class="review-form-title"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Review this report</h3>
-                            <label for="status-{{ $report->id }}" class="form-label">Outcome</label>
+
+                            <h3 class="review-form-title">
+                                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                                Review this report
+                            </h3>
+
+                            <label for="status-{{ $report->id }}" class="form-label">
+                                Outcome
+                            </label>
+
                             <select id="status-{{ $report->id }}" name="status" class="form-select">
                                 <option value="pending" {{ $report->status == 'pending' ? 'selected' : '' }}>Pending</option>
                                 <option value="resolved" {{ $report->status == 'resolved' ? 'selected' : '' }}>Resolved</option>
                                 <option value="rejected" {{ $report->status == 'rejected' ? 'selected' : '' }}>Rejected</option>
                             </select>
-                            <label for="admin-review-{{ $report->id }}" class="form-label">Admin review</label>
-                            <textarea id="admin-review-{{ $report->id }}" name="admin_review" class="form-control" placeholder="Write an update for this report" required>{{ $report->admin_review }}</textarea>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save review</button>
+
+                            <label for="admin-review-{{ $report->id }}" class="form-label">
+                                Admin review
+                            </label>
+
+                            <textarea id="admin-review-{{ $report->id }}"
+                                    name="admin_review"
+                                    class="form-control"
+                                    placeholder="Write an update for this report"
+                                    required>{{ $report->admin_review }}</textarea>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                                Save review
+                            </button>
                         </form>
                     </div>
                 </article>

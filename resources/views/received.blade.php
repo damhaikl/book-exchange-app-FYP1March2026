@@ -49,6 +49,79 @@
         .empty-state h2 { margin:0 0 8px;color:var(--navy);font-size:1.2rem;font-weight:800; }
         .empty-state p { max-width:460px;margin:0 auto;color:var(--muted);line-height:1.6; }
         @media(max-width:600px) { .header-inner { padding:14px 18px; } .page-intro { padding:25px 20px 42px; } .intro-row { align-items:flex-start;flex-direction:column; } .page-main { padding:0 14px 36px; } .review-card { grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px; } .review-icon { width:44px;height:44px;border-radius:13px;font-size:1.1rem; } .review-author { font-size:1rem; } .back-link span,.header-link span { display:none; } }
+        .review-actions {
+            display:flex;
+            justify-content:flex-end;
+            margin-top:13px;
+        }
+
+        .btn-report-review {
+            display:inline-flex;
+            align-items:center;
+            gap:7px;
+            padding:8px 12px;
+            border:1px solid #e3b9bd;
+            border-radius:9px;
+            color:#a7333d;
+            background:#fff;
+            font-size:.8rem;
+            font-weight:700;
+            transition:background .2s,border-color .2s;
+        }
+
+        .btn-report-review:hover {
+            color:#842029;
+            border-color:#d99ba2;
+            background:#fff4f4;
+        }
+
+        .modal-content {
+            overflow:hidden;
+            border:1px solid var(--line);
+            border-radius:15px;
+        }
+
+        .modal-header {
+            padding:18px 21px;
+            color:#fff;
+            background:var(--navy);
+        }
+
+        .modal-title {
+            font-size:1.05rem;
+            font-weight:800;
+        }
+
+        .modal-header .btn-close {
+            filter:brightness(0) invert(1);
+        }
+
+        .modal-body {
+            padding:21px;
+        }
+
+        .modal-footer {
+            padding:14px 21px;
+            border-top:1px solid var(--line);
+        }
+
+        .report-modal-label {
+            margin-bottom:7px;
+            color:#29435f;
+            font-size:.83rem;
+            font-weight:700;
+        }
+
+        .btn-submit-report {
+            color:#fff;
+            background:var(--navy);
+            border:1px solid var(--navy);
+        }
+
+        .btn-submit-report:hover {
+            color:#fff;
+            background:var(--navy-dark);
+        }
     </style>
 </head>
 <body>
@@ -107,11 +180,165 @@
                             </div>
                             <p class="review-comment {{ $review->comment ? '' : 'is-empty' }}"><i class="bi bi-chat-left-text" aria-hidden="true"></i><span>{{ $review->comment ?: 'No written comment provided.' }}</span></p>
                             <div class="review-book"><i class="bi bi-book" aria-hidden="true"></i><span>{{ $review->book->title ?? 'Book no longer available' }}</span></div>
+                            <div class="review-actions">
+                                @if($review->has_pending_report)
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Report Pending
+                                    </span>
+                                @else
+                                    <button type="button"
+                                            class="btn-report-review"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#reportReviewModal{{ $review->id }}">
+                                        <i class="bi bi-flag" aria-hidden="true"></i>
+                                        Report Review
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </article>
                 @endforeach
             </div>
         @endif
     </main>
+    {{-- Review Report Modals --}}
+    @foreach($reviews as $review)
+        <div class="modal fade"
+            id="reportReviewModal{{ $review->id }}"
+            tabindex="-1"
+            aria-labelledby="reportReviewModalLabel{{ $review->id }}"
+            aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                    <form method="POST"
+                        action="{{ route('reviews.report', $review->id) }}">
+
+                        @csrf
+
+                        <div class="modal-header">
+                            <div>
+                                <h5 class="modal-title"
+                                    id="reportReviewModalLabel{{ $review->id }}">
+                                    <i class="bi bi-flag me-2"></i>Report Review
+                                </h5>
+
+                                <small class="text-white-50">
+                                    Report inappropriate or misleading feedback.
+                                </small>
+                            </div>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+                                <label class="report-modal-label">
+                                    Review by
+                                </label>
+
+                                <input type="text"
+                                    class="form-control"
+                                    value="{{ $review->user->name ?? 'Unknown student' }}"
+                                    readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="report-modal-label">
+                                    Review comment
+                                </label>
+
+                                <textarea class="form-control"
+                                        rows="3"
+                                        readonly>{{ $review->comment ?: 'No written comment provided.' }}</textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="reason{{ $review->id }}"
+                                    class="report-modal-label">
+                                    Reason for reporting <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="reason"
+                                        id="reason{{ $review->id }}"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="" selected disabled>
+                                        Select a reason
+                                    </option>
+
+                                    <option value="Inappropriate or offensive language">
+                                        Inappropriate or offensive language
+                                    </option>
+
+                                    <option value="Harassment or personal attacks">
+                                        Harassment or personal attacks
+                                    </option>
+
+                                    <option value="Discriminatory content">
+                                        Discriminatory content
+                                    </option>
+
+                                    <option value="Spam or irrelevant content">
+                                        Spam or irrelevant content
+                                    </option>
+
+                                    <option value="False or misleading information">
+                                        False or misleading information
+                                    </option>
+
+                                    <option value="Other">
+                                        Other
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
+                                <label for="description{{ $review->id }}"
+                                    class="report-modal-label">
+                                    Additional explanation
+                                    <span class="text-secondary fw-normal">(Optional)</span>
+                                </label>
+
+                                <textarea name="description"
+                                        id="description{{ $review->id }}"
+                                        class="form-control"
+                                        rows="3"
+                                        maxlength="1000"
+                                        placeholder="Explain why you are reporting this review..."></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-submit-report">
+                                <i class="bi bi-flag me-1"></i>
+                                Submit Report
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    @endforeach
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
