@@ -13,6 +13,7 @@ class Review extends Model
         'reviewed_user_id',
         'rating',
         'comment',
+        'review_status',
     ];
 
     // The book being reviewed

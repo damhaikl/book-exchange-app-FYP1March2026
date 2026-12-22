@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Models\Review;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use App\Mail\ReportStatusMail;
@@ -61,10 +62,70 @@ class ReportController extends Controller
         return back()->with('success', 'Report submitted!');
     }
 
+    // USER: Submit Review Report
+    public function storeReviewReport(Request $request, $reviewId)
+    {
+        $review = Review::findOrFail($reviewId);
+
+        // Only the student who received the review can report it.
+        if ($review->reviewed_user_id != auth()->id()) {
+            return back()->with('error', 'You are not authorized to report this review.');
+        }
+
+        // Only published reviews can be reported.
+        if ($review->review_status !== 'published') {
+            return back()->with('error', 'This review is no longer available for reporting.');
+        }
+
+        // Prevent duplicate pending reports from the same student.
+        $existingReport = Report::where('type', 'review')
+            ->where('review_id', $review->id)
+            ->where('user_id', auth()->id())
+            ->where('status', 'pending')
+            ->exists();
+
+        if ($existingReport) {
+            return back()->with('error', 'You have already reported this review.');
+        }
+
+        // Validate report details.
+        $validated = $request->validate([
+            'reason' => [
+                'required',
+                'string',
+                'in:Inappropriate or offensive language,Harassment or personal attacks,Discriminatory content,Spam or irrelevant content,False or misleading information,Other'
+            ],
+            'description' => 'nullable|string|max:1000',
+        ]);
+
+        // Create Review Report.
+        Report::create([
+            'type' => 'review',
+            'book_id' => null,
+            'review_id' => $review->id,
+            'user_id' => auth()->id(),
+            'reason' => $validated['reason'],
+            'description' => $validated['description'] ?? null,
+            'status' => 'pending',
+        ]);
+
+        return back()->with(
+            'success',
+            'Review reported successfully. Admin will review your report.'
+        );
+    }
+
     // 🛡️ ADMIN: View all reports
     public function index(Request $request)
     {
-        $query = Report::with('user', 'book');
+        $query = Report::with([
+            'user',
+            'book',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+            'reviewer',
+        ]);
 
         // search
         if ($request->search) {
@@ -76,6 +137,14 @@ class ReportController extends Controller
 
                 ->orWhereHas('book', function ($b) use ($request) {
                     $b->where('title', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review.user', function ($u) use ($request) {
+                    $u->where('name', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review', function ($r) use ($request) {
+                    $r->where('comment', 'like', '%' . $request->search . '%');
                 })
 
                 ->orWhere('reason', 'like', '%' . $request->search . '%')
@@ -90,8 +159,14 @@ class ReportController extends Controller
 
     public function pendingReports(Request $request)
     {
-        $query = Report::with('user', 'book')
-            ->where('status', 'pending');
+        $query = Report::with([
+            'user',
+            'book',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+            'reviewer',
+        ])->where('status', 'pending');
 
         if ($request->search) {
             $query->where(function ($q) use ($request) {
@@ -102,6 +177,14 @@ class ReportController extends Controller
 
                 ->orWhereHas('book', function ($b) use ($request) {
                     $b->where('title', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review.user', function ($u) use ($request) {
+                    $u->where('name', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review', function ($r) use ($request) {
+                    $r->where('comment', 'like', '%' . $request->search . '%');
                 })
 
                 ->orWhere('reason', 'like', '%' . $request->search . '%')
@@ -141,7 +224,14 @@ class ReportController extends Controller
         $report->save();
 
          // Load relationships for email template
-        $report->load(['user', 'book']);
+        $report->load([
+            'user',
+            'book',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+            'reviewer',
+        ]);
 
         if (
             $previousStatus !== $newStatus &&
@@ -176,7 +266,12 @@ class ReportController extends Controller
 
     public function myReports()
     {
-        $reports = Report::with('book')
+        $reports = Report::with([
+            'book.user',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+        ])
             ->where('user_id', auth()->id())
             ->latest()
             ->get();
@@ -199,13 +294,26 @@ class ReportController extends Controller
 
     public function resolvedReports(Request $request)
     {
-        $query = Report::with(['user', 'book', 'reviewer'])
-            ->where('status', 'resolved');
+        $query = Report::with([
+            'user',
+            'book',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+            'reviewer',
+        ])->where('status', 'resolved');
 
         if ($request->search) {
             $query->where(function ($q) use ($request) {
                 $q->whereHas('user', fn($u) => $u->where('name', 'like', "%{$request->search}%"))
                 ->orWhereHas('book', fn($b) => $b->where('title', 'like', "%{$request->search}%"))
+                ->orWhereHas('review.user', function ($u) use ($request) {
+                    $u->where('name', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review', function ($r) use ($request) {
+                    $r->where('comment', 'like', '%' . $request->search . '%');
+                })
                 ->orWhere('reason', 'like', "%{$request->search}%")
                 ->orWhere('description', 'like', "%{$request->search}%");
             });
@@ -218,8 +326,14 @@ class ReportController extends Controller
 
     public function rejectedReports(Request $request)
     {
-        $query = Report::with(['user', 'book', 'reviewer'])
-            ->where('status', 'rejected');
+        $query = Report::with([
+            'user',
+            'book',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+            'reviewer',
+        ])->where('status', 'rejected');
 
         // 🔍 search feature
         if ($request->search) {
@@ -231,6 +345,14 @@ class ReportController extends Controller
 
                 ->orWhereHas('book', function ($b) use ($request) {
                     $b->where('title', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review.user', function ($u) use ($request) {
+                    $u->where('name', 'like', '%' . $request->search . '%');
+                })
+
+                ->orWhereHas('review', function ($r) use ($request) {
+                    $r->where('comment', 'like', '%' . $request->search . '%');
                 })
 
                 ->orWhere('reason', 'like', '%' . $request->search . '%')
@@ -254,14 +376,27 @@ class ReportController extends Controller
 
     public function deletedReports(Request $request)
     {
-        $query = Report::onlyTrashed()
-            ->with(['user', 'book', 'reviewer']);
+        $query = Report::onlyTrashed()->with([
+            'user',
+            'book',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+            'reviewer',
+        ]);
 
         if ($request->filled('search')) {
             $search = trim((string) $request->input('search'));
             $query->where(function (Builder $q) use ($search) {
                 $q->whereHas('user', fn (Builder $user) => $user->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('book', fn (Builder $book) => $book->where('title', 'like', "%{$search}%"))
+                    ->orWhereHas('review.user', function (Builder $u) use ($search) {
+                        $u->where('name', 'like', "%{$search}%");
+                    })
+
+                    ->orWhereHas('review', function (Builder $r) use ($search) {
+                        $r->where('comment', 'like', "%{$search}%");
+                    })
                     ->orWhere('reason', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
             });

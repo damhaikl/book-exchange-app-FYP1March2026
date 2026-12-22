@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\BookRequest;
 use App\Models\Review;
 use App\Notifications\NewReviewNotification;
+use App\Models\Report;
 
 class ReviewController extends Controller
 {
@@ -150,6 +151,7 @@ class ReviewController extends Controller
     {
         $reviews = Review::with('book')
             ->where('user_id', auth()->id())
+            ->where('review_status', 'published')
             ->latest()
             ->get();
 
@@ -170,9 +172,10 @@ class ReviewController extends Controller
         return back()->with('success', 'Review deleted successfully!');
     }
 
-   public function received()
+    public function received()
     {
         $reviews = Review::with(['book', 'user'])
+            ->where('review_status', 'published')
             ->where(function ($query) {
                 $query->where('reviewed_user_id', auth()->id())
 
@@ -187,14 +190,62 @@ class ReviewController extends Controller
             ->latest()
             ->get();
 
+        // Get all review IDs that this student has already reported
+        // and are still pending.
+        $pendingReportReviewIds = Report::where('type', 'review')
+            ->where('user_id', auth()->id())
+            ->where('status', 'pending')
+            ->whereIn('review_id', $reviews->pluck('id'))
+            ->pluck('review_id')
+            ->flip();
+
+        // Attach a flag to each review for the Blade page.
+        $reviews->each(function ($review) use ($pendingReportReviewIds) {
+            $review->has_pending_report = isset($pendingReportReviewIds[$review->id]);
+        });
+
         return view('received', compact('reviews'));
     }
 
     public function adminreview()
     {
-        $reviews = Review::with(['user', 'book'])
-            ->latest()
-            ->get();
+        $query = Review::with(['book', 'user']);
+
+        // Search by book title, student name or review comment
+        if (request()->filled('search')) {
+            $search = request('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('comment', 'like', "%{$search}%")
+                    ->orWhereHas('book', function ($bookQuery) use ($search) {
+                        $bookQuery->where('title', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Filter by rating
+        if (request()->filled('rating')) {
+            $query->where('rating', request('rating'));
+        }
+
+        // Filter by review status
+        if (request()->filled('status')) {
+            $query->where('review_status', request('status'));
+        }
+
+        // Filter by date range
+        if (request()->filled('date_from')) {
+            $query->whereDate('created_at', '>=', request('date_from'));
+        }
+
+        if (request()->filled('date_to')) {
+            $query->whereDate('created_at', '<=', request('date_to'));
+        }
+
+        $reviews = $query->latest()->get();
 
         return view('admin.reviews.adminreview', compact('reviews'));
     }
@@ -211,5 +262,77 @@ class ReviewController extends Controller
         $review->delete();
 
         return back()->with('success', 'Review deleted successfully!');
+    }
+
+    public function report(Request $request, $reviewId)
+    {
+        $review = Review::findOrFail($reviewId);
+
+        // Only the student who received the review can report it.
+        if ($review->reviewed_user_id != auth()->id()) {
+            return back()->with('error', 'You are not authorized to report this review.');
+        }
+
+        // Prevent reporting reviews that are no longer published.
+        if ($review->review_status !== 'published') {
+            return back()->with('error', 'This review is no longer available for reporting.');
+        }
+
+        // Prevent duplicate pending reports from the same student.
+        $existingReport = Report::where('type', 'review')
+            ->where('review_id', $review->id)
+            ->where('user_id', auth()->id())
+            ->where('status', 'pending')
+            ->whereNull('deleted_at')
+            ->exists();
+
+        if ($existingReport) {
+            return back()->with('error', 'You have already reported this review.');
+        }
+
+        $validated = $request->validate([
+            'reason' => [
+                'required',
+                'string',
+                'in:Inappropriate or offensive language,Harassment or personal attacks,Discriminatory content,Spam or irrelevant content,False or misleading information,Other'
+            ],
+            'description' => 'nullable|string|max:1000',
+        ]);
+
+        $report = new Report();
+
+        $report->type = 'review';
+        $report->book_id = null;
+        $report->review_id = $review->id;
+        $report->user_id = auth()->id();
+        $report->reason = $validated['reason'];
+        $report->description = $validated['description'] ?? null;
+        $report->status = 'pending';
+
+        $report->save();
+
+        return back()->with('success', 'Review reported successfully. Admin will review your report.');
+    }
+
+    // Admin: Remove a review
+    public function removeReview($id)
+    {
+        $review = Review::findOrFail($id);
+
+        $review->review_status = 'removed';
+        $review->save();
+
+        return back()->with('success', 'Review removed successfully.');
+    }
+
+    // Admin: Restore a review
+    public function restoreReview($id)
+    {
+        $review = Review::findOrFail($id);
+
+        $review->review_status = 'published';
+        $review->save();
+
+        return back()->with('success', 'Review restored successfully.');
     }
 }

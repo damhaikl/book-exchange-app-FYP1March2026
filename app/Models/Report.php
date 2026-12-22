@@ -10,11 +10,16 @@ class Report extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'type',
         'book_id',
+        'review_id',
         'user_id',
         'reason',
         'description',
-        'status'
+        'status',
+        'admin_review',
+        'reviewed_by',
+        'admin_action',
     ];
 
     public function user()
@@ -25,6 +30,11 @@ class Report extends Model
     public function book()
     {
         return $this->belongsTo(Book::class);
+    }
+
+    public function review()
+    {
+        return $this->belongsTo(Review::class);
     }
 
     public function reviewer()
