@@ -335,3 +335,21 @@
 
     Route::post('/admin/reviews/{id}/restore', [ReviewController::class, 'restoreReview'])
         ->name('admin.reviews.restore');
+
+    Route::get('/admin/books', [BookController::class, 'adminBooks'])
+    ->middleware(['auth', 'admin'])
+    ->name('admin.books.index');
+
+    // Admin: Manage Book Listings
+    Route::middleware(['auth', 'admin'])->group(function () {
+
+        Route::get('/admin/books', [BookController::class, 'adminBooks'])
+            ->name('admin.books.index');
+
+        Route::delete('/admin/books/{id}/remove', [BookController::class, 'adminRemoveBook'])
+            ->name('admin.books.remove');
+
+        Route::post('/admin/books/{id}/restore', [BookController::class, 'adminRestoreBook'])
+            ->name('admin.books.restore');
+
+    });
