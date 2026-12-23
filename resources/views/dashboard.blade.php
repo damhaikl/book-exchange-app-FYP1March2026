@@ -144,7 +144,7 @@
 
                         <a href="{{ route('admin.reports.rejected') }}" class="dash-card">
                             <div class="card-icon" style="background:#fee2e2; color:#b91c1c;">❌</div>
-                            <div><p class="rejected_text">Rejected</p><p class="card-sub">Closed reports</p></div>
+                            <div><p class="card-label">Rejected</p><p class="card-sub">Closed reports</p></div>
                         </a>
 
                         <a href="{{ route('admin.reports.deleted') }}" class="dash-card">
@@ -206,7 +206,7 @@
 
                         <a href="{{ route('admin.reports.rejected') }}" class="dash-card">
                             <div class="card-icon" style="background:#fee2e2; color:#b91c1c;">❌</div>
-                            <div><p class="rejected_text">Rejected</p><p class="card-sub">Closed reports</p></div>
+                            <div><p class="card-label">Rejected</p><p class="card-sub">Closed reports</p></div>
                         </a>
 
                         <a href="{{ route('admin.reports.deleted') }}" class="dash-card">
