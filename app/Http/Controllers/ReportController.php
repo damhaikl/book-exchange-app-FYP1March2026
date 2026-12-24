@@ -255,6 +255,11 @@ class ReportController extends Controller
         $report->status = $newStatus;
         $report->admin_review = $request->admin_review;
 
+        // Record when the report status changes
+        if ($previousStatus !== $newStatus) {
+            $report->status_changed_at = now();
+        }
+
         // Record reviewing administrator
         if (in_array($newStatus, ['resolved', 'rejected'])) {
             $report->reviewed_by = auth()->id();
@@ -360,7 +365,7 @@ class ReportController extends Controller
             });
         }
 
-        $reports = $this->applyReportFilters($query, $request)->get();
+        $reports = $this->applyReportFilters($query, $request, 'status_changed_at')->get();
 
         return view('admin.resolved-reports', compact('reports'));
     }
@@ -401,7 +406,7 @@ class ReportController extends Controller
             });
         }
 
-        $reports = $this->applyReportFilters($query, $request)->get();
+        $reports = $this->applyReportFilters($query, $request, 'status_changed_at')->get();
 
         return view('admin.rejected-reports', compact('reports'));
     }
@@ -458,7 +463,11 @@ class ReportController extends Controller
         return back()->with('success', 'Report recovered and returned to its previous status.');
     }
 
-    private function applyReportFilters(Builder $query, Request $request): Builder
+    private function applyReportFilters(
+        Builder $query,
+        Request $request,
+        string $defaultSort = 'created_at'
+    ): Builder
     {
         $filters = $request->validate([
             'filter_by' => ['nullable', 'in:reporter,date,specific_date,reviewer'],
@@ -497,7 +506,13 @@ class ReportController extends Controller
                 'asc'
             );
         } else {
-            $query->orderByDesc('reports.created_at');
+            if ($defaultSort === 'status_changed_at') {
+                $query->orderByRaw(
+                    'COALESCE(reports.status_changed_at, reports.updated_at, reports.created_at) DESC'
+                );
+            } else {
+                $query->orderByDesc('reports.created_at');
+            }
         }
 
         return $query->orderByDesc('reports.id');
