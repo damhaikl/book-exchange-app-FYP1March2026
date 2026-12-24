@@ -62,6 +62,7 @@ class ReportController extends Controller
         return back()->with('success', 'Report submitted!');
     }
 
+    
     // USER: Submit Review Report
     public function storeReviewReport(Request $request, $reviewId)
     {
@@ -99,7 +100,7 @@ class ReportController extends Controller
         ]);
 
         // Create Review Report.
-        Report::create([
+        $report = Report::create([
             'type' => 'review',
             'book_id' => null,
             'review_id' => $review->id,
@@ -108,6 +109,46 @@ class ReportController extends Controller
             'description' => $validated['description'] ?? null,
             'status' => 'pending',
         ]);
+
+        // Load relationships required by the email template.
+        $report->load([
+            'user',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+        ]);
+
+        // Notify all Admins and Super Admins.
+        $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+
+        foreach ($admins as $admin) {
+            try {
+                if ($admin->email) {
+                    Mail::to($admin->email)->queue(
+                        new ReportStatusMail($report, 'pending', 'admin')
+                    );
+                }
+            } catch (\Throwable $exception) {
+                Log::error('Could not email an administrator about a new rating and review report.', [
+                    'report_id' => $report->id,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        // Send confirmation email to the reporting student.
+        try {
+            if ($report->user && $report->user->email) {
+                Mail::to($report->user->email)->queue(
+                    new ReportStatusMail($report, 'pending', 'student')
+                );
+            }
+        } catch (\Throwable $exception) {
+            Log::error('Could not email a student about their submitted rating and review report.', [
+                'report_id' => $report->id,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
 
         return back()->with(
             'success',
