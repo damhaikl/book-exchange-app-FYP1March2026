@@ -62,6 +62,7 @@ class ReportController extends Controller
         return back()->with('success', 'Report submitted!');
     }
 
+    
     // USER: Submit Review Report
     public function storeReviewReport(Request $request, $reviewId)
     {
@@ -99,7 +100,7 @@ class ReportController extends Controller
         ]);
 
         // Create Review Report.
-        Report::create([
+        $report = Report::create([
             'type' => 'review',
             'book_id' => null,
             'review_id' => $review->id,
@@ -108,6 +109,46 @@ class ReportController extends Controller
             'description' => $validated['description'] ?? null,
             'status' => 'pending',
         ]);
+
+        // Load relationships required by the email template.
+        $report->load([
+            'user',
+            'review.user',
+            'review.reviewedUser',
+            'review.book',
+        ]);
+
+        // Notify all Admins and Super Admins.
+        $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+
+        foreach ($admins as $admin) {
+            try {
+                if ($admin->email) {
+                    Mail::to($admin->email)->queue(
+                        new ReportStatusMail($report, 'pending', 'admin')
+                    );
+                }
+            } catch (\Throwable $exception) {
+                Log::error('Could not email an administrator about a new rating and review report.', [
+                    'report_id' => $report->id,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        // Send confirmation email to the reporting student.
+        try {
+            if ($report->user && $report->user->email) {
+                Mail::to($report->user->email)->queue(
+                    new ReportStatusMail($report, 'pending', 'student')
+                );
+            }
+        } catch (\Throwable $exception) {
+            Log::error('Could not email a student about their submitted rating and review report.', [
+                'report_id' => $report->id,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
 
         return back()->with(
             'success',
@@ -214,6 +255,11 @@ class ReportController extends Controller
         $report->status = $newStatus;
         $report->admin_review = $request->admin_review;
 
+        // Record when the report status changes
+        if ($previousStatus !== $newStatus) {
+            $report->status_changed_at = now();
+        }
+
         // Record reviewing administrator
         if (in_array($newStatus, ['resolved', 'rejected'])) {
             $report->reviewed_by = auth()->id();
@@ -319,7 +365,7 @@ class ReportController extends Controller
             });
         }
 
-        $reports = $this->applyReportFilters($query, $request)->get();
+        $reports = $this->applyReportFilters($query, $request, 'status_changed_at')->get();
 
         return view('admin.resolved-reports', compact('reports'));
     }
@@ -360,7 +406,7 @@ class ReportController extends Controller
             });
         }
 
-        $reports = $this->applyReportFilters($query, $request)->get();
+        $reports = $this->applyReportFilters($query, $request, 'status_changed_at')->get();
 
         return view('admin.rejected-reports', compact('reports'));
     }
@@ -417,7 +463,11 @@ class ReportController extends Controller
         return back()->with('success', 'Report recovered and returned to its previous status.');
     }
 
-    private function applyReportFilters(Builder $query, Request $request): Builder
+    private function applyReportFilters(
+        Builder $query,
+        Request $request,
+        string $defaultSort = 'created_at'
+    ): Builder
     {
         $filters = $request->validate([
             'filter_by' => ['nullable', 'in:reporter,date,specific_date,reviewer'],
@@ -456,7 +506,13 @@ class ReportController extends Controller
                 'asc'
             );
         } else {
-            $query->orderByDesc('reports.created_at');
+            if ($defaultSort === 'status_changed_at') {
+                $query->orderByRaw(
+                    'COALESCE(reports.status_changed_at, reports.updated_at, reports.created_at) DESC'
+                );
+            } else {
+                $query->orderByDesc('reports.created_at');
+            }
         }
 
         return $query->orderByDesc('reports.id');

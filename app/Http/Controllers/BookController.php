@@ -669,9 +669,13 @@ class BookController extends Controller
     // ❌ Delete
     public function destroy($id)
     {
-        Book::findOrFail($id)->delete();
+        $book = Book::where('user_id', auth()->id())
+            ->findOrFail($id);
 
-        return redirect('/homepage')->with('success', 'Book deleted!');
+        $book->delete();
+
+        return redirect('/homepage')
+            ->with('success', 'Book deleted!');
     }
 
     // 💾 Store book
@@ -832,6 +836,62 @@ class BookController extends Controller
         return redirect('/book/create')
             ->with('success', 'Your book listing has been published successfully!');
     }
+
+        // ADMIN: Manage all book listings
+        public function adminBooks(Request $request)
+        {
+            $query = Book::withTrashed()->with('user');
+
+            // Search by book title or student name
+            if ($request->filled('search')) {
+                $search = $request->search;
+
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'LIKE', "%{$search}%")
+                        ->orWhereHas('user', function ($userQuery) use ($search) {
+                            $userQuery->where('name', 'LIKE', "%{$search}%");
+                        });
+                });
+            }
+
+            // Filter by listing type
+            if (in_array($request->listing_type, ['sell', 'exchange'], true)) {
+                $query->where('listing_type', $request->listing_type);
+            }
+
+            // Filter by listing status
+            if ($request->listing_status === 'active') {
+                $query->whereNull('deleted_at');
+            } elseif ($request->listing_status === 'removed') {
+                $query->onlyTrashed();
+            }
+
+            $books = $query->latest()->paginate(10)->withQueryString();
+
+            return view('admin.manage-book-listing', compact('books'));
+        }
+
+        // ADMIN: Remove a book listing
+        public function adminRemoveBook($id)
+        {
+            $book = Book::findOrFail($id);
+
+            $book->delete();
+
+            return redirect()->route('admin.books.index')
+                ->with('success', 'Book listing removed successfully.');
+        }
+
+        // ADMIN: Restore a removed book listing
+        public function adminRestoreBook($id)
+        {
+            $book = Book::onlyTrashed()->findOrFail($id);
+
+            $book->restore();
+
+            return redirect()->route('admin.books.index')
+                ->with('success', 'Book listing restored successfully.');
+        }
 
 
     // 📚 My listings

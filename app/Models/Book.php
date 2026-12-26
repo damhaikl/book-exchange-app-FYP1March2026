@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Book extends Model
 {
+
+    use SoftDeletes;
     public const SUBJECT_CATEGORIES = [
         'Elective Subject',
         'Common Core Subject',

@@ -360,7 +360,7 @@
                     @foreach($sellerReviews as $review)
                         <div class="review-item">
                             <p class="small fw-semibold mb-1">
-                                {{ $review->reviewer->name ?? 'Unknown User' }}
+                                {{ $review->user->name ?? 'Unknown User' }}
                             </p>
                             <div class="small fw-semibold"><i class="bi bi-star-fill text-warning me-1"></i>{{ $review->rating }} / 5</div>
                             <p class="small text-secondary mb-0 mt-1">{{ $review->comment }}</p>

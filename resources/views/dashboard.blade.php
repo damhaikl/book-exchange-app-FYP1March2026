@@ -102,7 +102,7 @@
                     <div class="section-label">Quick actions</div>
                     <a href="/homepage" class="dash-card">
                         <div class="card-icon" style="background:#dbeafe; color:#1d4ed8;">📚</div>
-                        <div><p class="card-label">View book listing</p><p class="card-sub">Browse all listed books</p></div>
+                        <div><p class="card-label">Browse Books</p><p class="card-sub">Browse all listed books</p></div>
                     </a>
                     <a href="{{ route('admin.create') }}" class="dash-card">
                         <div class="card-icon" style="background:#ede9fe; color:#6d28d9;">➕</div>
@@ -112,6 +112,14 @@
                     <a href="{{ route('ai.chat') }}" class="dash-card">
                         <div class="card-icon" style="background:#ede9fe; color: lightpink;">🤖</div>
                         <div><p class="card-label">AI Chat</p></div>
+                    </a>
+
+                    <a href="{{ route('admin.books.index') }}" class="dash-card">
+                        <div class="card-icon" style="background:#dbeafe; color:#1d4ed8;">🗂️</div>
+                        <div>
+                            <p class="card-label">Manage Book Listings</p>
+                            <p class="card-sub">View and manage all student book listings</p>
+                        </div>
                     </a>
 
                     <a href="{{ route('admin.reviews.adminreview') }}" class="dash-card">
@@ -136,7 +144,7 @@
 
                         <a href="{{ route('admin.reports.rejected') }}" class="dash-card">
                             <div class="card-icon" style="background:#fee2e2; color:#b91c1c;">❌</div>
-                            <div><p class="rejected_text">Rejected</p><p class="card-sub">Closed reports</p></div>
+                            <div><p class="card-label">Rejected</p><p class="card-sub">Closed reports</p></div>
                         </a>
 
                         <a href="{{ route('admin.reports.deleted') }}" class="dash-card">
@@ -161,11 +169,19 @@
                     <div class="section-label">Quick actions</div>
                         <a href="/homepage" class="dash-card">
                             <div class="card-icon" style="background:#dbeafe; color:#1d4ed8;">📚</div>
-                            <div><p class="card-label">View book listing</p><p class="card-sub">Browse all listed books</p></div>
+                            <div><p class="card-label">Browse Books</p><p class="card-sub">Browse all listed books</p></div>
                         </a>
                         <a href="{{ route('ai.chat') }}" class="dash-card">
                             <div class="card-icon" style="background:#ede9fe; color: lightpink;">🤖</div>
                             <div><p class="card-label">AI Chat</p></div>
+                        </a>
+
+                        <a href="{{ route('admin.books.index') }}" class="dash-card">
+                            <div class="card-icon" style="background:#dbeafe; color:#1d4ed8;">🗂️</div>
+                            <div>
+                                <p class="card-label">Manage Book Listings</p>
+                                <p class="card-sub">View and manage all student book listings</p>
+                            </div>
                         </a>
 
                         <a href="{{ route('admin.reviews.adminreview') }}" class="dash-card">
@@ -190,7 +206,7 @@
 
                         <a href="{{ route('admin.reports.rejected') }}" class="dash-card">
                             <div class="card-icon" style="background:#fee2e2; color:#b91c1c;">❌</div>
-                            <div><p class="rejected_text">Rejected</p><p class="card-sub">Closed reports</p></div>
+                            <div><p class="card-label">Rejected</p><p class="card-sub">Closed reports</p></div>
                         </a>
 
                         <a href="{{ route('admin.reports.deleted') }}" class="dash-card">
