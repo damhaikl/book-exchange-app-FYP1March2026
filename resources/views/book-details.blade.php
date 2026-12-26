@@ -91,6 +91,7 @@
     </style>
 </head>
 <body>
+    @include('components.bookhub-sidebar')
 <header class="details-header">
     <div class="container details-main d-flex justify-content-between align-items-center py-3">
         <a href="{{ route('homepage') }}" class="text-decoration-none text-white fw-bold"><i class="bi bi-book-half text-primary me-2"></i>UniKLBook Hub</a>

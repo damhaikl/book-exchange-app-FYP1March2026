@@ -341,6 +341,7 @@
 </head>
 
 <body>
+    @include('components.bookhub-sidebar')
 
     <header class="site-header">
 

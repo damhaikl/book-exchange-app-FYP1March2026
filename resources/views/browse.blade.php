@@ -126,6 +126,7 @@
     </style>
 </head>
 <body>
+    @include('components.bookhub-sidebar')
 <header class="catalogue-header d-flex justify-content-between align-items-center px-3 px-md-4 py-3">
     <a href="{{ url('/') }}" class="brand-name text-decoration-none fw-bold">
         <i class="bi bi-book-half text-primary me-2"></i>UniKLBook Hub

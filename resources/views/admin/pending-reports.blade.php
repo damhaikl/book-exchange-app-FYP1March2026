@@ -106,6 +106,7 @@
     </style>
 </head>
 <body>
+    @include('components.bookhub-sidebar')
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="{{ url('/') }}">
