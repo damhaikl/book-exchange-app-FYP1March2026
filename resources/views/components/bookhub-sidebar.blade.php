@@ -8,6 +8,7 @@
     ];
     if (in_array($sidebarRole, ['admin', 'super_admin'], true)) {
         $sidebarGroups['Moderation'] = [
+            ['Manage book listings', 'admin.books.index', 'admin.books.*', 'M4 5h16v15H4z M8 9h8m-8 4h8'],
             ['Reviews', 'admin.reviews.adminreview', 'admin.reviews.*', 'M4 5h16v12H8l-4 4z'],
             ['Pending reports', 'admin.reports.pending', 'admin.reports.pending', 'M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0'],
             ['Resolved reports', 'admin.reports.resolved', 'admin.reports.resolved', 'M9 12l3 3 8-9 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'],
